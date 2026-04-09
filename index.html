@@ -1,0 +1,1141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WTS Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #f6f7f4;
+  --bg2:         #eceee9;
+  --card:        #ffffff;
+  --green:       #3d6e4e;
+  --green-l:     #cfe4d8;
+  --green-m:     #6fa882;
+  --green-dark:  #2e5439;
+  --text:        #171c19;
+  --text2:       #4e5e55;
+  --text3:       #8a9b90;
+  --border:      #dce4de;
+  --red:         #b83232;
+  --red-l:       #fceaea;
+  --yellow:      #b87a00;
+  --yellow-l:    #fdf4dc;
+  --radius:      14px;
+  --shadow:      0 2px 16px rgba(61,110,78,0.09);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+/* ══════════════════════════════════════
+   AUTH
+══════════════════════════════════════ */
+#auth-screen {
+  min-height: 100vh; display: flex;
+  align-items: center; justify-content: center; padding: 24px;
+}
+.auth-wrap {
+  width: 100%; max-width: 390px;
+}
+.auth-brand {
+  text-align: center; margin-bottom: 28px;
+}
+.auth-brand .logo {
+  width: 48px; height: 48px; background: var(--green);
+  border-radius: 12px; display: inline-flex;
+  align-items: center; justify-content: center;
+  color: white; font-size: 18px; font-weight: 700;
+  margin-bottom: 10px;
+}
+.auth-brand h1 { font-size: 20px; font-weight: 600; }
+.auth-brand p { font-size: 13px; color: var(--text3); margin-top: 2px; }
+.auth-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px 24px;
+  box-shadow: var(--shadow);
+}
+.auth-tabs {
+  display: flex; background: var(--bg2);
+  border-radius: 10px; padding: 3px; margin-bottom: 22px;
+}
+.auth-tab {
+  flex: 1; text-align: center; padding: 8px 0;
+  border-radius: 8px; cursor: pointer;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+  transition: all 0.18s;
+}
+.auth-tab.active {
+  background: white; color: var(--green);
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+}
+.field { margin-bottom: 14px; }
+.field label {
+  display: block; font-size: 11px; font-weight: 600;
+  color: var(--text3); margin-bottom: 5px;
+  letter-spacing: 0.06em; text-transform: uppercase;
+}
+.field input {
+  width: 100%; padding: 11px 13px;
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-family: inherit;
+  background: var(--bg); color: var(--text); outline: none;
+  transition: all 0.18s;
+}
+.field input:focus { border-color: var(--green-m); background: white; }
+.btn-main {
+  width: 100%; padding: 12px; background: var(--green);
+  color: white; border: none; border-radius: 10px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all 0.18s; letter-spacing: 0.01em;
+}
+.btn-main:hover { background: var(--green-dark); }
+.btn-main:active { transform: scale(0.99); }
+.btn-main:disabled { background: var(--green-m); cursor: not-allowed; opacity: 0.8; }
+.auth-msg {
+  margin-top: 10px; font-size: 12px;
+  text-align: center; min-height: 16px; padding: 0 4px;
+}
+.auth-msg.err { color: var(--red); }
+.auth-msg.ok  { color: var(--green); }
+
+/* ══════════════════════════════════════
+   TERMS MODAL
+══════════════════════════════════════ */
+.modal-overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 200;
+  align-items: flex-end; justify-content: center;
+  padding: 0;
+}
+.modal-overlay.show { display: flex; }
+.terms-sheet {
+  background: white; border-radius: 20px 20px 0 0;
+  width: 100%; max-width: 480px;
+  max-height: 88vh; display: flex; flex-direction: column;
+  animation: slideUp 0.25s ease;
+}
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+.terms-head {
+  padding: 20px 22px 14px; border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.terms-head h3 { font-size: 16px; font-weight: 600; }
+.terms-head p  { font-size: 12px; color: var(--text3); margin-top: 2px; }
+.terms-body {
+  padding: 16px 22px; overflow-y: auto; flex: 1;
+  font-size: 13px; line-height: 1.75; color: var(--text2);
+}
+.terms-body h4 { color: var(--text); font-size: 13px; font-weight: 600; margin: 14px 0 4px; }
+.terms-body h4:first-child { margin-top: 0; }
+.terms-foot {
+  padding: 14px 22px 22px; border-top: 1px solid var(--border); flex-shrink: 0;
+}
+.scroll-note {
+  font-size: 11px; color: var(--text3);
+  text-align: center; margin-bottom: 8px;
+}
+#agree-btn {
+  width: 100%; padding: 12px;
+  background: var(--bg2); color: var(--text3);
+  border: 1.5px solid var(--border); border-radius: 10px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: not-allowed; transition: all 0.25s;
+}
+#agree-btn.ready {
+  background: var(--green); color: white;
+  border-color: var(--green); cursor: pointer;
+}
+
+/* ══════════════════════════════════════
+   APP
+══════════════════════════════════════ */
+#app-screen { display: none; min-height: 100vh; }
+.topbar {
+  background: white; border-bottom: 1px solid var(--border);
+  padding: 0 16px; height: 54px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 10;
+}
+.topbar-left { display: flex; align-items: center; gap: 9px; }
+.topbar-left .dot {
+  width: 28px; height: 28px; background: var(--green);
+  border-radius: 7px; display: flex; align-items: center;
+  justify-content: center; color: white; font-size: 11px; font-weight: 700;
+}
+.topbar-left span { font-size: 15px; font-weight: 600; }
+.topbar-right { display: flex; align-items: center; gap: 8px; }
+.balance-pill {
+  background: var(--green-l); color: var(--green);
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600;
+  font-family: 'DM Mono', monospace; cursor: pointer;
+  transition: background 0.18s;
+}
+.balance-pill:hover { background: #b8d9c8; }
+.btn-logout {
+  background: none; border: 1.5px solid var(--border);
+  border-radius: 8px; padding: 5px 11px;
+  font-size: 12px; color: var(--text2);
+  cursor: pointer; font-family: inherit; transition: all 0.18s;
+}
+.btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+/* Nav tabs */
+.nav-tabs {
+  display: flex; background: white;
+  border-bottom: 1px solid var(--border);
+  padding: 0 16px; gap: 4px;
+}
+.nav-tab {
+  padding: 12px 16px; font-size: 13px; font-weight: 500;
+  color: var(--text3); cursor: pointer; border-bottom: 2px solid transparent;
+  transition: all 0.18s; white-space: nowrap;
+}
+.nav-tab.active { color: var(--green); border-bottom-color: var(--green); }
+
+.page { display: none; padding: 18px 16px; max-width: 560px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* Section label */
+.sec-label {
+  font-size: 11px; font-weight: 600; color: var(--text3);
+  letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 10px;
+}
+
+/* ── ADD NUMBER CARD ── */
+.add-card {
+  background: white; border: 1.5px dashed var(--green-m);
+  border-radius: var(--radius); padding: 18px; margin-bottom: 22px;
+}
+.add-card .row { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+.add-card input, .add-card select {
+  flex: 1; min-width: 110px; padding: 10px 12px;
+  border: 1.5px solid var(--border); border-radius: 9px;
+  font-size: 13px; font-family: inherit;
+  background: var(--bg); color: var(--text); outline: none;
+  transition: all 0.18s;
+}
+.add-card input:focus, .add-card select:focus {
+  border-color: var(--green-m); background: white;
+}
+.btn-add {
+  width: 100%; padding: 11px; background: var(--green);
+  color: white; border: none; border-radius: 9px;
+  font-size: 14px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: background 0.18s;
+}
+.btn-add:hover { background: var(--green-dark); }
+.btn-add:disabled { background: var(--green-m); cursor: not-allowed; }
+
+/* SSE log */
+.sse-log {
+  display: none; margin-top: 12px;
+  background: var(--bg2); border-radius: 9px;
+  padding: 11px 13px; font-size: 12px;
+  font-family: 'DM Mono', monospace;
+  color: var(--text2); line-height: 1.9;
+  max-height: 120px; overflow-y: auto;
+}
+
+/* Pairing code box */
+.pair-box {
+  display: none; margin-top: 12px;
+  background: var(--green-l);
+  border: 1.5px solid var(--green-m);
+  border-radius: 12px; padding: 16px;
+  text-align: center;
+}
+.pair-box .plabel {
+  font-size: 10px; font-weight: 700;
+  color: var(--green); letter-spacing: 0.08em;
+  text-transform: uppercase; margin-bottom: 6px;
+}
+.pair-box .pcode {
+  font-family: 'DM Mono', monospace;
+  font-size: 28px; font-weight: 500;
+  color: var(--green); letter-spacing: 0.12em;
+}
+.pair-box .ptimer {
+  font-size: 11px; color: var(--text3); margin-top: 5px;
+}
+.pair-box .phint {
+  font-size: 12px; color: var(--text2); margin-top: 8px;
+  padding: 8px 10px; background: white;
+  border-radius: 8px; line-height: 1.5;
+}
+
+/* ── NUMBER CARDS ── */
+.numbers-list { display: flex; flex-direction: column; gap: 10px; }
+.num-card {
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 15px 16px;
+  transition: box-shadow 0.18s;
+}
+.num-card:hover { box-shadow: var(--shadow); }
+.num-card.is-removed { border-color: #f0c0c0; background: var(--red-l); }
+.num-card.is-pending { border-color: #e8d090; background: var(--yellow-l); }
+.num-top {
+  display: flex; align-items: center;
+  justify-content: space-between; margin-bottom: 9px;
+}
+.num-number {
+  font-family: 'DM Mono', monospace;
+  font-size: 14px; font-weight: 500;
+}
+.badge {
+  font-size: 10px; font-weight: 700; padding: 3px 9px;
+  border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em;
+}
+.badge-active  { background: var(--green-l); color: var(--green); }
+.badge-pending { background: var(--yellow-l); color: var(--yellow); }
+.badge-removed { background: var(--red-l); color: var(--red); }
+.num-meta {
+  display: flex; flex-wrap: wrap; gap: 12px;
+  font-size: 12px; color: var(--text3); margin-bottom: 10px;
+}
+.num-meta b { color: var(--text2); }
+.num-earn {
+  font-size: 13px; font-weight: 600;
+  color: var(--green); margin-bottom: 10px;
+  font-family: 'DM Mono', monospace;
+}
+.num-actions { display: flex; gap: 8px; }
+.btn-relogin {
+  flex: 1; padding: 8px 12px;
+  background: var(--green-l); color: var(--green);
+  border: 1px solid var(--green-m); border-radius: 8px;
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all 0.18s;
+}
+.btn-relogin:hover { background: var(--green); color: white; }
+.btn-rm {
+  padding: 8px 14px;
+  background: white; color: var(--red);
+  border: 1px solid #f0c0c0; border-radius: 8px;
+  font-size: 12px; font-weight: 600; font-family: inherit;
+  cursor: pointer; transition: all 0.18s;
+}
+.btn-rm:hover { background: var(--red); color: white; }
+
+.empty-state {
+  text-align: center; padding: 48px 20px;
+  color: var(--text3); font-size: 13px;
+}
+.empty-state .eicon { font-size: 36px; margin-bottom: 10px; }
+
+/* ══════════════════════════════════════
+   WITHDRAW PAGE
+══════════════════════════════════════ */
+.balance-hero {
+  background: linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+  border-radius: 16px; padding: 24px 22px;
+  color: white; margin-bottom: 20px;
+  position: relative; overflow: hidden;
+}
+.balance-hero::before {
+  content: '';
+  position: absolute; top: -30px; right: -30px;
+  width: 120px; height: 120px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 50%;
+}
+.balance-hero::after {
+  content: '';
+  position: absolute; bottom: -40px; right: 30px;
+  width: 90px; height: 90px;
+  background: rgba(255,255,255,0.04);
+  border-radius: 50%;
+}
+.balance-hero .blabel {
+  font-size: 11px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  opacity: 0.75; margin-bottom: 6px;
+}
+.balance-hero .bamt {
+  font-family: 'DM Mono', monospace;
+  font-size: 34px; font-weight: 500;
+  letter-spacing: 0.02em;
+}
+.balance-hero .bsub {
+  font-size: 12px; opacity: 0.6; margin-top: 4px;
+}
+
+.withdraw-card {
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 20px;
+  margin-bottom: 16px;
+}
+.withdraw-card h3 {
+  font-size: 14px; font-weight: 600; margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.withdraw-card h3 .wicon {
+  width: 30px; height: 30px; background: var(--green-l);
+  border-radius: 8px; display: flex; align-items: center;
+  justify-content: center; font-size: 14px;
+}
+.crypto-selector {
+  display: flex; gap: 8px; margin-bottom: 14px;
+}
+.crypto-opt {
+  flex: 1; padding: 10px; text-align: center;
+  border: 1.5px solid var(--border); border-radius: 9px;
+  cursor: pointer; transition: all 0.18s;
+  font-size: 13px; font-weight: 500; color: var(--text2);
+}
+.crypto-opt.selected {
+  border-color: var(--green); background: var(--green-l);
+  color: var(--green);
+}
+.crypto-opt .csymbol { font-size: 18px; display: block; margin-bottom: 2px; }
+.withdraw-info {
+  background: var(--bg2); border-radius: 9px;
+  padding: 11px 13px; font-size: 12px;
+  color: var(--text2); line-height: 1.7;
+  margin-top: 14px;
+}
+.withdraw-info b { color: var(--text); }
+
+/* History */
+.history-card {
+  background: white; border: 1px solid var(--border);
+  border-radius: var(--radius); overflow: hidden;
+}
+.history-head {
+  padding: 14px 16px; border-bottom: 1px solid var(--border);
+  font-size: 13px; font-weight: 600;
+}
+.history-item {
+  padding: 12px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.history-item:last-child { border-bottom: none; }
+.history-item .hi-left .hi-num {
+  font-family: 'DM Mono', monospace; font-size: 13px; font-weight: 500;
+}
+.history-item .hi-left .hi-date {
+  font-size: 11px; color: var(--text3); margin-top: 2px;
+}
+.history-item .hi-right { text-align: right; }
+.history-item .hi-amt {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  font-weight: 600; color: var(--green);
+}
+.history-item .hi-status {
+  font-size: 10px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.04em;
+  margin-top: 2px;
+}
+.hi-status.pending  { color: var(--yellow); }
+.hi-status.processed { color: var(--green); }
+.hi-status.rejected { color: var(--red); }
+
+/* Tasks history */
+.task-item {
+  padding: 11px 16px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.task-item:last-child { border-bottom: none; }
+.task-item .ti-num {
+  font-family: 'DM Mono', monospace; font-size: 12px; color: var(--text2);
+}
+.task-item .ti-date { font-size: 11px; color: var(--text3); margin-top: 1px; }
+.task-item .ti-earn {
+  font-family: 'DM Mono', monospace; font-size: 13px;
+  font-weight: 600; color: var(--green);
+}
+
+/* ══════════════════════════════════════
+   SPINNER + TOAST
+══════════════════════════════════════ */
+.spin {
+  display: inline-block; width: 13px; height: 13px;
+  border: 2px solid rgba(255,255,255,0.35);
+  border-top-color: white; border-radius: 50%;
+  animation: rot 0.65s linear infinite;
+  vertical-align: middle; margin-right: 6px;
+}
+@keyframes rot { to { transform: rotate(360deg); } }
+
+#toast {
+  position: fixed; bottom: 28px; left: 50%;
+  transform: translateX(-50%) translateY(80px);
+  padding: 10px 22px; border-radius: 22px;
+  font-size: 13px; font-weight: 500;
+  z-index: 999; white-space: nowrap;
+  transition: transform 0.28s ease; pointer-events: none;
+  background: var(--text); color: white;
+}
+#toast.show  { transform: translateX(-50%) translateY(0); }
+#toast.green { background: var(--green); }
+#toast.red   { background: var(--red); }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     AUTH SCREEN
+══════════════════════════════════════ -->
+<div id="auth-screen">
+  <div class="auth-wrap">
+    <div class="auth-brand">
+      <div class="logo">WS</div>
+      <h1>WTS Platform</h1>
+      <p>Task earning platform</p>
+    </div>
+    <div class="auth-card">
+      <div class="auth-tabs">
+        <div class="auth-tab active" onclick="switchTab('login')">Sign In</div>
+        <div class="auth-tab" onclick="switchTab('register')">Register</div>
+      </div>
+
+      <!-- Login -->
+      <div id="login-form">
+        <div class="field">
+          <label>Username</label>
+          <input id="l-user" type="text" placeholder="Enter username" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="l-pass" type="password" placeholder="••••••••" autocomplete="current-password">
+        </div>
+        <button class="btn-main" id="login-btn" onclick="doLogin()">Sign In</button>
+      </div>
+
+      <!-- Register -->
+      <div id="register-form" style="display:none">
+        <div class="field">
+          <label>Username</label>
+          <input id="r-user" type="text" placeholder="Choose a username" autocomplete="username">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input id="r-pass" type="password" placeholder="Min 6 characters" autocomplete="new-password">
+        </div>
+        <button class="btn-main" id="register-btn" onclick="doRegister()">Create Account</button>
+      </div>
+
+      <div class="auth-msg" id="auth-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     TERMS MODAL
+══════════════════════════════════════ -->
+<div class="modal-overlay" id="terms-modal">
+  <div class="terms-sheet">
+    <div class="terms-head">
+      <h3>Terms &amp; Conditions</h3>
+      <p>Scroll to bottom to continue</p>
+    </div>
+    <div class="terms-body" id="terms-body" onscroll="checkTermsScroll()">
+      <h4>1. Platform Usage</h4>
+      <p>WTS Platform is a task management and earning service. By registering, you agree to use the platform responsibly and in accordance with all applicable laws and regulations.</p>
+      <h4>2. Account Responsibility</h4>
+      <p>You are solely responsible for all activity under your account. Do not share your login credentials with anyone. We are not liable for any losses resulting from unauthorized access due to shared credentials.</p>
+      <h4>3. WhatsApp Numbers</h4>
+      <p>You may only register WhatsApp numbers that belong to you or that you have explicit authorization to use. Registering numbers without proper authorization is strictly prohibited and will result in immediate account suspension.</p>
+      <h4>4. Earnings &amp; Balance</h4>
+      <p>Earnings are credited to your account automatically upon task completion confirmation. The platform reserves the right to adjust earnings calculations at any time. Displayed earnings are final after confirmation.</p>
+      <h4>5. Withdrawals</h4>
+      <p>Withdrawal requests are subject to a minimum amount. Processing may take 24–72 hours. Once submitted, withdrawal requests cannot be cancelled. The platform is not responsible for losses due to incorrect wallet addresses provided by users.</p>
+      <h4>6. Task Limits</h4>
+      <p>Sending limits set during number registration are permanent for the lifetime of that registration. The platform does not guarantee a fixed number of daily tasks and task availability may vary.</p>
+      <h4>7. Prohibited Activities</h4>
+      <p>Any attempt to manipulate, exploit, or abuse the platform systems will result in permanent account termination and forfeiture of any pending balance.</p>
+      <h4>8. Service Availability</h4>
+      <p>We do not guarantee uninterrupted service. Scheduled or emergency maintenance may temporarily affect platform availability without prior notice.</p>
+      <h4>9. Termination</h4>
+      <p>We reserve the right to suspend or permanently terminate accounts that violate these terms, at our sole discretion and without prior notice.</p>
+      <h4>10. Changes to Terms</h4>
+      <p>These terms may be updated at any time. Continued use of the platform after updates constitutes acceptance of the revised terms.</p>
+      <br><br>
+    </div>
+    <div class="terms-foot">
+      <div class="scroll-note" id="scroll-note">↓ Scroll down to read all terms</div>
+      <button id="agree-btn" disabled onclick="agreeTerms()">I Agree &amp; Continue</button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════
+     APP SCREEN
+══════════════════════════════════════ -->
+<div id="app-screen">
+  <!-- Topbar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="dot">WS</div>
+      <span>WTS Platform</span>
+    </div>
+    <div class="topbar-right">
+      <div class="balance-pill" id="bal-pill" onclick="switchPage('withdraw')" title="Click to withdraw">$0.000000</div>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Nav -->
+  <div class="nav-tabs">
+    <div class="nav-tab active" onclick="switchPage('home')">Numbers</div>
+    <div class="nav-tab" onclick="switchPage('tasks')">Tasks</div>
+    <div class="nav-tab" onclick="switchPage('withdraw')">Withdraw</div>
+  </div>
+
+  <!-- ── HOME PAGE ── -->
+  <div class="page active" id="page-home">
+    <div class="sec-label">Add New Number</div>
+    <div class="add-card">
+      <div class="row">
+        <input id="wa-num" type="tel" placeholder="WhatsApp number e.g. 8801...">
+      </div>
+      <div class="row">
+        <select id="acc-type">
+          <option value="Personal">Personal</option>
+          <option value="Business">Business</option>
+        </select>
+        <select id="limit-sel">
+          <option>1</option><option>3</option><option>5</option>
+          <option>7</option><option>9</option><option>10</option>
+          <option>20</option><option>30</option><option>40</option>
+          <option>50</option><option>NoLimit</option>
+        </select>
+      </div>
+      <button class="btn-add" id="add-btn" onclick="addNumber()">Add Number</button>
+      <div class="sse-log" id="sse-log"></div>
+      <div class="pair-box" id="pair-box">
+        <div class="plabel">Pairing Code</div>
+        <div class="pcode" id="pair-code">----</div>
+        <div class="ptimer" id="pair-timer">Valid for 3:00</div>
+        <div class="phint">Open WhatsApp → Settings → Linked Devices → Link a Device → Enter this code</div>
+      </div>
+    </div>
+
+    <div class="sec-label">My Numbers</div>
+    <div class="numbers-list" id="numbers-list">
+      <div class="empty-state">
+        <div class="eicon">📱</div>
+        Loading...
+      </div>
+    </div>
+  </div>
+
+  <!-- ── TASKS PAGE ── -->
+  <div class="page" id="page-tasks">
+    <div class="sec-label">Task History</div>
+    <div class="history-card" id="tasks-list">
+      <div class="empty-state">
+        <div class="eicon">📋</div>
+        Loading tasks...
+      </div>
+    </div>
+  </div>
+
+  <!-- ── WITHDRAW PAGE ── -->
+  <div class="page" id="page-withdraw">
+    <!-- Balance hero -->
+    <div class="balance-hero">
+      <div class="blabel">Available Balance</div>
+      <div class="bamt" id="w-balance">$0.000000</div>
+      <div class="bsub">Ready to withdraw</div>
+    </div>
+
+    <!-- Withdraw form -->
+    <div class="withdraw-card">
+      <h3>
+        <div class="wicon">💸</div>
+        Request Withdrawal
+      </h3>
+
+      <div class="sec-label" style="margin-bottom:8px">Select Crypto</div>
+      <div class="crypto-selector">
+        <div class="crypto-opt selected" onclick="selectCrypto('USDT', this)">
+          <span class="csymbol">₮</span>USDT
+        </div>
+        <div class="crypto-opt" onclick="selectCrypto('BTC', this)">
+          <span class="csymbol">₿</span>BTC
+        </div>
+        <div class="crypto-opt" onclick="selectCrypto('ETH', this)">
+          <span class="csymbol">Ξ</span>ETH
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Wallet Address</label>
+        <input id="w-addr" type="text" placeholder="Enter your wallet address">
+      </div>
+      <div class="field">
+        <label>Amount (USD)</label>
+        <input id="w-amt" type="number" placeholder="0.00" step="0.01" min="0">
+      </div>
+
+      <button class="btn-main" id="w-btn" onclick="doWithdraw()">Request Withdrawal</button>
+
+      <div class="withdraw-info">
+        <b>Minimum withdrawal:</b> $1.00<br>
+        <b>Processing time:</b> 24–72 hours<br>
+        <b>Note:</b> Double-check your wallet address. Incorrect addresses cannot be recovered.
+      </div>
+    </div>
+
+    <!-- Withdrawal history -->
+    <div class="sec-label">Withdrawal History</div>
+    <div class="history-card" id="w-history">
+      <div class="empty-state" style="padding:24px">
+        <div class="eicon">💳</div>
+        No withdrawals yet
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+// ══════════════════════════════════════
+// CONFIG
+// ══════════════════════════════════════
+const CF  = "https://broken-hat-0702.moeenu001-f36.workers.dev";
+const TG  = "https://wts-py.onrender.com";
+
+let token    = localStorage.getItem("wts_token") || "";
+let userId   = localStorage.getItem("wts_uid")   || "";
+let selCrypto = "USDT";
+let timerInterval = null;
+
+// ══════════════════════════════════════
+// INIT
+// ══════════════════════════════════════
+window.onload = () => {
+  if (token && userId) {
+    showApp();
+  } else {
+    const last = localStorage.getItem("wts_lastuser");
+    switchTab(last ? "login" : "register");
+    if (last) document.getElementById("l-user").value = last;
+  }
+};
+
+// ══════════════════════════════════════
+// AUTH
+// ══════════════════════════════════════
+function switchTab(tab) {
+  document.getElementById("login-form").style.display    = tab === "login"    ? "block" : "none";
+  document.getElementById("register-form").style.display = tab === "register" ? "block" : "none";
+  document.querySelectorAll(".auth-tab").forEach((t, i) => {
+    t.classList.toggle("active", (i === 0 && tab === "login") || (i === 1 && tab === "register"));
+  });
+  setAuthMsg("", "");
+}
+
+async function doLogin() {
+  const username = document.getElementById("l-user").value.trim();
+  const password = document.getElementById("l-pass").value;
+  if (!username || !password) return setAuthMsg("Fill in all fields", "err");
+
+  const btn = document.getElementById("login-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Signing in...';
+
+  try {
+    const res  = await fetch(`${CF}/login`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({username, password})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Login failed");
+    saveAuth(data.token, data.user_id, username);
+    showApp();
+  } catch(e) {
+    setAuthMsg(e.message, "err");
+  }
+  btn.disabled = false;
+  btn.innerHTML = "Sign In";
+}
+
+async function doRegister() {
+  const username = document.getElementById("r-user").value.trim();
+  const password = document.getElementById("r-pass").value;
+  if (!username || !password) return setAuthMsg("Fill in all fields", "err");
+  if (password.length < 6)    return setAuthMsg("Password must be 6+ characters", "err");
+
+  const btn = document.getElementById("register-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span>Creating account...';
+
+  try {
+    const res  = await fetch(`${CF}/register`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({username, password})
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Registration failed");
+    saveAuth(data.token, data.user_id, username);
+    // Show terms for new users
+    const agreed = localStorage.getItem("wts_agreed");
+    if (!agreed) {
+      showTerms();
+    } else {
+      showApp();
+    }
+  } catch(e) {
+    setAuthMsg(e.message, "err");
+  }
+  btn.disabled = false;
+  btn.innerHTML = "Create Account";
+}
+
+function saveAuth(t, uid, username) {
+  token = t; userId = uid;
+  localStorage.setItem("wts_token", t);
+  localStorage.setItem("wts_uid", uid);
+  localStorage.setItem("wts_lastuser", username);
+}
+
+function setAuthMsg(msg, type) {
+  const el = document.getElementById("auth-msg");
+  el.textContent  = msg;
+  el.className    = "auth-msg " + type;
+}
+
+function doLogout() {
+  token = ""; userId = "";
+  localStorage.removeItem("wts_token");
+  localStorage.removeItem("wts_uid");
+  document.getElementById("app-screen").style.display  = "none";
+  document.getElementById("auth-screen").style.display = "flex";
+}
+
+// ══════════════════════════════════════
+// TERMS
+// ══════════════════════════════════════
+function showTerms() {
+  document.getElementById("terms-modal").classList.add("show");
+}
+
+function checkTermsScroll() {
+  const body = document.getElementById("terms-body");
+  const btn  = document.getElementById("agree-btn");
+  const note = document.getElementById("scroll-note");
+  if (body.scrollTop + body.clientHeight >= body.scrollHeight - 15) {
+    btn.disabled = false;
+    btn.classList.add("ready");
+    note.textContent = "✓ You've read all terms";
+  }
+}
+
+function agreeTerms() {
+  localStorage.setItem("wts_agreed", "1");
+  document.getElementById("terms-modal").classList.remove("show");
+  showApp();
+}
+
+// ══════════════════════════════════════
+// APP
+// ══════════════════════════════════════
+function showApp() {
+  document.getElementById("auth-screen").style.display = "none";
+  document.getElementById("app-screen").style.display  = "block";
+  loadAll();
+  setInterval(loadAll, 15000);
+}
+
+async function loadAll() {
+  await Promise.all([loadBalance(), loadNumbers()]);
+}
+
+async function loadBalance() {
+  try {
+    const res  = await fetch(`${CF}/user-data`, {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    const data = await res.json();
+    if (data.balance !== undefined) {
+      const bal = parseFloat(data.balance).toFixed(6);
+      document.getElementById("bal-pill").textContent = `$${bal}`;
+      document.getElementById("w-balance").textContent = `$${bal}`;
+    }
+  } catch(e) {}
+}
+
+async function loadNumbers() {
+  try {
+    const res  = await fetch(`${CF}/numbers`, {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    const data = await res.json();
+    renderNumbers(Array.isArray(data) ? data : []);
+  } catch(e) {}
+}
+
+function renderNumbers(nums) {
+  const list = document.getElementById("numbers-list");
+  if (!nums.length) {
+    list.innerHTML = `<div class="empty-state"><div class="eicon">📱</div>No numbers added yet.<br>Add your first number above.</div>`;
+    return;
+  }
+  list.innerHTML = nums.map(n => {
+    const removed = n.is_removed || n.status === "failed";
+    const pending = n.status === "pending" && !removed;
+    const cardCls  = removed ? "is-removed" : pending ? "is-pending" : "";
+    const badge    = removed ? `<span class="badge badge-removed">Disconnected</span>`
+                   : pending ? `<span class="badge badge-pending">Pending</span>`
+                   :           `<span class="badge badge-active">Active</span>`;
+    const lim      = n.daily_limit === 999 ? "No Limit" : n.daily_limit;
+    const added    = new Date(n.added_at).toLocaleDateString();
+    return `
+      <div class="num-card ${cardCls}">
+        <div class="num-top">
+          <div class="num-number">+${n.whatsapp_number}</div>
+          ${badge}
+        </div>
+        <div class="num-meta">
+          <span><b>Type:</b> ${n.account_type || "—"}</span>
+          <span><b>Limit:</b> ${lim}/day</span>
+          <span><b>Added:</b> ${added}</span>
+        </div>
+        ${removed ? `
+          <div class="num-actions">
+            <button class="btn-relogin" onclick="reloginNumber('${n.whatsapp_number}','${n.account_type}',${n.daily_limit})">🔄 Re-login</button>
+            <button class="btn-rm" onclick="removeNumber('${n.id}')">Remove</button>
+          </div>` : ""}
+      </div>`;
+  }).join("");
+}
+
+// ══════════════════════════════════════
+// PAGE NAV
+// ══════════════════════════════════════
+function switchPage(page) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll(".nav-tab").forEach(t => t.classList.remove("active"));
+  document.getElementById(`page-${page}`).classList.add("active");
+  const idx = ["home","tasks","withdraw"].indexOf(page);
+  document.querySelectorAll(".nav-tab")[idx]?.classList.add("active");
+  if (page === "tasks")    loadTasks();
+  if (page === "withdraw") loadWithdrawHistory();
+}
+
+// ══════════════════════════════════════
+// ADD NUMBER
+// ══════════════════════════════════════
+async function addNumber() {
+  const number  = document.getElementById("wa-num").value.trim();
+  const accType = document.getElementById("acc-type").value;
+  const limit   = document.getElementById("limit-sel").value;
+  if (!number) return showToast("Enter a WhatsApp number", "red");
+
+  const btn     = document.getElementById("add-btn");
+  const log     = document.getElementById("sse-log");
+  const pairBox = document.getElementById("pair-box");
+
+  btn.disabled     = true;
+  btn.innerHTML    = '<span class="spin"></span>Processing...';
+  log.style.display = "block";
+  log.textContent  = "";
+  pairBox.style.display = "none";
+  clearInterval(timerInterval);
+
+  try {
+    const res = await fetch(`${TG}/add-number`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        whatsapp_number: number,
+        account_type: accType,
+        limit,
+        user_id: userId
+      })
+    });
+
+    const reader  = res.body.getReader();
+    const decoder = new TextDecoder();
+    let lastEvt   = "";
+
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      const text = decoder.decode(value);
+      for (const line of text.split("\n")) {
+        if (line.startsWith("event:")) lastEvt = line.replace("event:", "").trim();
+        if (line.startsWith("data:")) {
+          const d = line.replace("data:", "").trim();
+          if (lastEvt === "pairing_code") {
+            pairBox.style.display = "block";
+            document.getElementById("pair-code").textContent = d;
+            startPairTimer(180);
+            log.textContent += `⏳ Waiting for WhatsApp verification...\n`;
+          } else if (lastEvt === "success") {
+            log.textContent += `✅ ${d}\n`;
+            clearInterval(timerInterval);
+            pairBox.style.display = "none";
+            showToast("Number added successfully!", "green");
+            document.getElementById("wa-num").value = "";
+            setTimeout(loadNumbers, 2000);
+          } else if (lastEvt === "error") {
+            log.textContent += `❌ ${d}\n`;
+            clearInterval(timerInterval);
+            showToast(d, "red");
+          } else if (lastEvt === "status") {
+            log.textContent += `${d}\n`;
+            log.scrollTop = log.scrollHeight;
+          }
+        }
+      }
+    }
+  } catch(e) {
+    log.textContent += `❌ Error: ${e.message}\n`;
+    showToast("Connection error", "red");
+  }
+
+  btn.disabled  = false;
+  btn.innerHTML = "Add Number";
+}
+
+function startPairTimer(secs) {
+  clearInterval(timerInterval);
+  let remaining = secs;
+  const el = document.getElementById("pair-timer");
+  timerInterval = setInterval(() => {
+    remaining--;
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    el.textContent = `Valid for ${m}:${String(s).padStart(2, "0")}`;
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      el.textContent = "Code expired";
+      document.getElementById("pair-box").style.display = "none";
+    }
+  }, 1000);
+}
+
+// ══════════════════════════════════════
+// RELOGIN + REMOVE
+// ══════════════════════════════════════
+function reloginNumber(number, accType, limit) {
+  switchPage("home");
+  document.getElementById("wa-num").value    = number;
+  document.getElementById("acc-type").value  = accType;
+  document.getElementById("limit-sel").value = limit === 999 ? "NoLimit" : String(limit);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  showToast("Number filled — press Add Number to re-login", "");
+}
+
+async function removeNumber(numberId) {
+  if (!confirm("Remove this number completely from your account?")) return;
+  try {
+    const res = await fetch(`${CF}/remove-number?id=${numberId}`, {
+      method: "DELETE",
+      headers: {"Authorization": "Bearer " + token}
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Failed");
+    showToast("Number removed", "");
+    loadNumbers();
+  } catch(e) {
+    showToast("Failed to remove: " + e.message, "red");
+  }
+}
+
+// ══════════════════════════════════════
+// TASKS
+// ══════════════════════════════════════
+async function loadTasks() {
+  const el = document.getElementById("tasks-list");
+  el.innerHTML = `<div class="empty-state" style="padding:24px"><div class="eicon">⏳</div>Loading...</div>`;
+  try {
+    const res  = await fetch(`${CF}/tasks`, {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    const data = await res.json();
+    if (!data.length) {
+      el.innerHTML = `<div class="empty-state" style="padding:24px"><div class="eicon">📋</div>No tasks yet</div>`;
+      return;
+    }
+    el.innerHTML = `<div class="history-head">Recent Tasks (${data.length})</div>` +
+      data.map(t => `
+        <div class="task-item">
+          <div>
+            <div class="ti-num">+${t.whatsapp_number || "—"}</div>
+            <div class="ti-date">${new Date(t.completed_at).toLocaleString()}</div>
+          </div>
+          <div class="ti-earn">+$${parseFloat(t.earnings_usd).toFixed(4)}</div>
+        </div>`).join("");
+  } catch(e) {
+    el.innerHTML = `<div class="empty-state" style="padding:24px"><div class="eicon">❌</div>Failed to load</div>`;
+  }
+}
+
+// ══════════════════════════════════════
+// WITHDRAW
+// ══════════════════════════════════════
+function selectCrypto(type, el) {
+  selCrypto = type;
+  document.querySelectorAll(".crypto-opt").forEach(o => o.classList.remove("selected"));
+  el.classList.add("selected");
+}
+
+async function doWithdraw() {
+  const addr = document.getElementById("w-addr").value.trim();
+  const amt  = parseFloat(document.getElementById("w-amt").value);
+  if (!addr)      return showToast("Enter wallet address", "red");
+  if (!amt || amt <= 0) return showToast("Enter valid amount", "red");
+
+  const btn = document.getElementById("w-btn");
+  btn.disabled  = true;
+  btn.innerHTML = '<span class="spin"></span>Submitting...';
+
+  try {
+    const res  = await fetch(`${CF}/withdraw-request`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        amount: amt,
+        crypto_address: addr,
+        crypto_type: selCrypto
+      })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Request failed");
+    showToast("Withdrawal request submitted!", "green");
+    document.getElementById("w-addr").value = "";
+    document.getElementById("w-amt").value  = "";
+    loadBalance();
+    loadWithdrawHistory();
+  } catch(e) {
+    showToast(e.message, "red");
+  }
+  btn.disabled  = false;
+  btn.innerHTML = "Request Withdrawal";
+}
+
+async function loadWithdrawHistory() {
+  const el = document.getElementById("w-history");
+  try {
+    const res  = await fetch(`${CF}/tasks`, {
+      headers: {"Authorization": "Bearer " + token}
+    });
+    // Use withdrawals from a dedicated endpoint if added later
+    // For now show placeholder
+    el.innerHTML = `<div class="empty-state" style="padding:24px"><div class="eicon">💳</div>No withdrawals yet</div>`;
+  } catch(e) {}
+}
+
+// ══════════════════════════════════════
+// TOAST
+// ══════════════════════════════════════
+function showToast(msg, type) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.className   = "show " + (type || "");
+  setTimeout(() => t.className = "", 3200);
+}
+</script>
+</body>
+</html>
